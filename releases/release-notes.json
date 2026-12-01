@@ -1,7 +1,21 @@
 {
   "schema": "xd-open-platform-release-notes/v1",
-  "updatedAt": "2026-11-26",
+  "updatedAt": "2026-12-01",
   "entries": [
+    {
+      "version": "2.9.6",
+      "date": "2026-12-01",
+      "type": "CHANGE",
+      "title": "微信渠道开通与实名开放时间放宽至 08:00–21:00",
+      "summary": "微信渠道开通（busi/open＋协议签约）与微信实名的服务端写动作，开放窗口由北京时间 08:00–18:00 放宽为 08:00–21:00（左闭右开）。窗口外调用仍返回 409 MARKET_WECHAT_ACTION_WINDOW_CLOSED，提示文案同步更新为 08:00–21:00。",
+      "integration": "NONE",
+      "action": "无需改代码。此前在 18:00 后收到时间窗关闭提示的开通/实名操作，现在 21:00 前均可直接重试；接口路径、字段、枚举与判定逻辑均未变更。",
+      "docIds": [
+        "XD-OP-11",
+        "XD-OP-15"
+      ],
+      "skill": true
+    },
     {
       "version": "2.9.5",
       "date": "2026-11-26",
