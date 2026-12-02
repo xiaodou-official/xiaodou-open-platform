@@ -123,6 +123,13 @@ async function main() {
     snapshot = (await state(port)).json;
     check('重复事件按 eventId 去重', snapshot.merchantEvents.length === beforeDedup);
     check('落账事件带 feeProjection', Boolean(paidEvent?.feeProjection?.ruleVersion));
+    check(
+      '事件体与生产同形（feeBearer/merchantAmountFen/feeAmountFen）',
+      paidEvent?.feeBearer === 'SELLER'
+        && paidEvent?.merchantAmountFen + paidEvent?.feeAmountFen === paidEvent?.grossAmountFen,
+      `实际 feeBearer=${paidEvent?.feeBearer} net=${paidEvent?.merchantAmountFen} fee=${paidEvent?.feeAmountFen}`,
+    );
+    check('feeProjection 含 thresholdFen', Number.isInteger(paidEvent?.feeProjection?.thresholdFen));
     check('查单可读到 SUCCEEDED 终态', (await http(port, 'POST', '/merchant/orders/SMOKEALIPAY1/sync')).json?.status === 'SUCCEEDED');
 
     console.log('\n[5] 关单');

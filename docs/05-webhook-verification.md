@@ -84,6 +84,8 @@ XD-Webhook-v1
 
 ## 6. 事件类型与事件体
 
+### 6.1 事件类型
+
 | `eventType` | 何时产生 |
 | --- | --- |
 | `PAYMENT_SUCCEEDED` | 订单支付成功（终态） |
@@ -92,9 +94,30 @@ XD-Webhook-v1
 | `REFUND_SUCCEEDED` | 退款成功 |
 | `REFUND_FAILED` | 退款失败 |
 
-事件体字段：`eventId`、`eventType`、`appId`、`outTradeNo`、`outRefundNo`（可空）、`eventAmountFen`、`grossAmountFen`、`feeBearer`、`merchantAmountFen`、`feeAmountFen`、`status`、`reason`（仅订单封闭词表；**支付机构内部原因永不出现在事件体**）、`occurredAt`（UTC epoch 秒）、`stateVersion`、`attach`（你下单时的附加数据原样回带，≤256 字符、首尾空白会被去掉）、`feeProjection`。
+### 6.2 事件体字段总表（16 个字段，全量、无隐藏字段）
 
-`feeBearer` / `merchantAmountFen` / `feeAmountFen` 为 2026-10-19 add-only 字段：`feeBearer` 恒为 `SELLER` 或 `BUYER`；`merchantAmountFen` 是商户定价/净额、`feeAmountFen` 是平台服务费。历史事件与新事件都按订单冻结事实下发（历史缺字段时按 `feeProjection` 回退），你无需按事件版本分支。
+事件体**只有**下表的 16 个字段——没有 `channel`、没有 `subject`、没有任何买家信息（需要这些请带 `outTradeNo` 走查单）。键名与枚举的机器镜像见 [API 参考 · 合同镜像](./03-api-reference.md#4-合同镜像机器校验勿手改) 的 `WebhookEventPayload`。
+
+| 字段 | 类型 | 出现与可空 | 说明 | 示例 |
+| --- | --- | --- | --- | --- |
+| `eventId` | string | 恒有 | 事件唯一标识，**幂等键**：`wev_` 前缀 + 24 位小写十六进制；由应用、事件类型、订单/退款身份与状态版本**确定性派生**——同一笔终态的多条产生路径（支付回调、查单补齐、人工补推）收敛到同一个值，但不要试图从它反解业务信息 | `wev_3f9c2a7b8d1e4f60a2b3c4d5` |
+| `eventType` | string 枚举 | 恒有 | 事件类型，5 个取值见 [§6.1](#61-事件类型) | `PAYMENT_SUCCEEDED` |
+| `appId` | string | 恒有 | 产生事件的应用标识（`xdop_` 前缀 + 16 位大写字母数字） | `xdop_0123456789ABCDEF` |
+| `outTradeNo` | string | 恒有 | 商户单号——你下单时传的那个（幂等身份，6–64 位字母数字/连字符/下划线） | `order-20261202-0001` |
+| `outRefundNo` | string / null | 订单事件恒 `null`；退款事件必有 | 商户退款单号（你发起退款时传的那个） | `refund-20261202-0001` |
+| `eventAmountFen` | integer | 恒有 | **本事件对应的金额**（整数分）：订单事件里只有 `PAYMENT_SUCCEEDED` 带实付金额，**关闭/失败事件恒为 `0`**；退款事件里是该次退款金额 | `12800` |
+| `grossAmountFen` | integer | 恒有 | **关联订单总额**（整数分）——订单事件与退款事件都指同一笔订单的实付总额；落账以此为准 | `12800` |
+| `status` | string 枚举 | 恒有 | **事件主体自己**的状态（见下方引注）：订单事件＝订单状态 `SUCCEEDED`/`CLOSED`/`FAILED`；退款事件＝退款状态 `SUCCEEDED`/`FAILED` | `SUCCEEDED` |
+| `reason` | string / null | 仅 `PAYMENT_CLOSED` 可能非空 | 订单关闭原因，封闭词表 3 值（`EXPIRED`/`MERCHANT_CLOSED`/`PROVIDER_CLOSED`）；**支付机构内部原因永不出现在事件体**；其余事件恒 `null`，请对空值做兼容 | `EXPIRED` |
+| `occurredAt` | integer | 恒有 | 平台**产生该事件**的时刻（UTC epoch 秒）——不是支付机构的精确业务时刻：查单补偿等兜底路径补齐产生的事件，其 `occurredAt` 是补齐那一刻 | `1796178360` |
+| `stateVersion` | integer | 恒有 | 状态版本，保留字段，**当前恒为 `0`**（平台尚未逐次递增）——不要用它判事件新旧 | `0` |
+| `attach` | string / null | 下单未传恒 `null` | 你下单时的 `attach` **原样回带**（≤256 字符，首尾空白在建单时已被去掉；`''` 与未传等价）；仅作你的业务关联，不参与幂等与状态机 | `order-20261202-0001:sku-gold` |
+| `feeBearer` | string 枚举 | 恒有 | 服务费承担方，恒为 `SELLER` 或 `BUYER`（2026-10-19 add-only 字段） | `SELLER` |
+| `merchantAmountFen` | integer / null | 极早期历史单可能 `null` | 商户定价/净额（整数分）＝订单冻结事实；BUYER 单精确等于你请求里的定价 | `12442` |
+| `feeAmountFen` | integer / null | 极早期历史单可能 `null` | 平台服务费（整数分）＝订单冻结事实 | `358` |
+| `feeProjection` | object / null | 极早期历史单可能 `null`；结构见 [§6.3](#63-feeprojection7-键费率投影) | 订单冻结的费率投影，键表见下节；退款事件带的是**所属订单**的投影 | 见 [§6.4](#64-五类事件体完整示例) |
+
+三个 2026-10-19 add-only 金额/承担方字段（`feeBearer` / `merchantAmountFen` / `feeAmountFen`）与 `feeProjection` 都按**订单冻结事实**下发：历史事件与新事件同构，历史单缺顶层字段时按 `feeProjection` 回退，你**无需按事件版本分支**——对 `null` 做判空兼容即可。
 
 > **`status` 是「事件主体」自己的状态**，不是订单状态：订单事件里它是订单状态（`SUCCEEDED`/`CLOSED`/`FAILED`），**退款事件里它是退款状态**（`SUCCEEDED`/`FAILED`）。不要拿订单表去解释退款事件的 `status`——那会把一笔已支付的订单误标成失败。
 
@@ -102,7 +125,193 @@ XD-Webhook-v1
 
 > **`reason` 是订单关闭原因的子集**：事件里只会出现 `EXPIRED` / `MERCHANT_CLOSED` / `PROVIDER_CLOSED` 三个值。`closeState=CLOSE_PENDING` 表示支付机构**已受理但尚未确认关闭**，此时订单保持 `CREATED/PAYING`，**不会**产生 `PAYMENT_CLOSED`；只有关单查询确认关闭后才产生 `PAYMENT_CLOSED`（`reason` 为 `MERCHANT_CLOSED` 或 `EXPIRED`）。其余事件类型的 `reason` 为空，请对空值做兼容。
 
-字段名与枚举的机器镜像见 [API 参考 · 合同镜像](./03-api-reference.md#4-合同镜像机器校验勿手改)。
+### 6.3 `feeProjection`（7 键费率投影）
+
+| 键 | 类型 | 说明 |
+| --- | --- | --- |
+| `ruleVersion` | string | 该笔适用的**全局**配置版本标识（平台对单个商家调价不改它；逐笔核对以 `merchantRateBps` 为准） |
+| `thresholdFen` | integer | 配置中的中性分档字段（**不要**用它自己算费率） |
+| `tier` | string | 档位标识；当前平台为统一费率，取值恒为 `STANDARD`，不参与金额计算 |
+| `merchantRateBps` | integer | 你的结算比例（万分比） |
+| `companyServiceFeeRateBps` | integer | 公司服务费比例（万分比） |
+| `merchantSettlementFen` | integer | 该笔商户结算金额（整数分） |
+| `companyServiceFeeFen` | integer | 该笔公司服务费（整数分） |
+
+webhook 事件里的投影是**建单时冻结**的——之后平台调价不影响已创建订单；退款事件带的也是所属订单的投影。字段语义详见[费率与限额](./07-fees-and-limits.md)。
+
+两条闭环恒等式可以写进你的对账自检（金额按四舍五入到分口径冻结，与支付机构实到一致）：
+
+```text
+merchantRateBps + companyServiceFeeRateBps = 10000
+merchantSettlementFen + companyServiceFeeFen = grossAmountFen
+```
+
+### 6.4 五类事件体完整示例
+
+用同一笔订单贯穿：卡密订单 ¥128.00（`amountFen=12800`；示例的费率口径仅为演示选取，实际以每单 `feeProjection` 为准；部分退款 ¥32.00）。示例加了缩进便于阅读，**实际投递体是键序固定的紧凑 JSON**（重推同字节——验签必须基于收到的原始字节，见 §2）。
+
+**① 订单支付成功 —— `PAYMENT_SUCCEEDED`**
+
+```json
+{
+  "eventId": "wev_3f9c2a7b8d1e4f60a2b3c4d5",
+  "eventType": "PAYMENT_SUCCEEDED",
+  "appId": "xdop_0123456789ABCDEF",
+  "outTradeNo": "order-20261202-0001",
+  "outRefundNo": null,
+  "eventAmountFen": 12800,
+  "grossAmountFen": 12800,
+  "status": "SUCCEEDED",
+  "reason": null,
+  "occurredAt": 1796178360,
+  "stateVersion": 0,
+  "attach": "order-20261202-0001:sku-gold",
+  "feeBearer": "SELLER",
+  "merchantAmountFen": 12442,
+  "feeAmountFen": 358,
+  "feeProjection": {
+    "ruleVersion": "merchant-pricing:open-2026-12",
+    "thresholdFen": 1,
+    "tier": "STANDARD",
+    "merchantRateBps": 9720,
+    "companyServiceFeeRateBps": 280,
+    "merchantSettlementFen": 12442,
+    "companyServiceFeeFen": 358
+  }
+}
+```
+
+**② 订单关闭（过期未付）—— `PAYMENT_CLOSED`**
+
+```json
+{
+  "eventId": "wev_8e42d1c05a9b4f73b8e2d6a1",
+  "eventType": "PAYMENT_CLOSED",
+  "appId": "xdop_0123456789ABCDEF",
+  "outTradeNo": "order-20261202-0001",
+  "outRefundNo": null,
+  "eventAmountFen": 0,
+  "grossAmountFen": 12800,
+  "status": "CLOSED",
+  "reason": "EXPIRED",
+  "occurredAt": 1796181970,
+  "stateVersion": 0,
+  "attach": "order-20261202-0001:sku-gold",
+  "feeBearer": "SELLER",
+  "merchantAmountFen": 12442,
+  "feeAmountFen": 358,
+  "feeProjection": {
+    "ruleVersion": "merchant-pricing:open-2026-12",
+    "thresholdFen": 1,
+    "tier": "STANDARD",
+    "merchantRateBps": 9720,
+    "companyServiceFeeRateBps": 280,
+    "merchantSettlementFen": 12442,
+    "companyServiceFeeFen": 358
+  }
+}
+```
+
+注意关闭事件里 `eventAmountFen=0`（没有资金变动），而 `grossAmountFen` 与费用字段仍按订单冻结事实回带。`reason=MERCHANT_CLOSED`（商家关单）与 `PROVIDER_CLOSED`（支付机构关闭）的形状相同，只是 `reason` 不同。
+
+**③ 支付失败 —— `PAYMENT_FAILED`**
+
+```json
+{
+  "eventId": "wev_b7d30e92c4f8415da6b0c9e8",
+  "eventType": "PAYMENT_FAILED",
+  "appId": "xdop_0123456789ABCDEF",
+  "outTradeNo": "order-20261202-0001",
+  "outRefundNo": null,
+  "eventAmountFen": 0,
+  "grossAmountFen": 12800,
+  "status": "FAILED",
+  "reason": null,
+  "occurredAt": 1796180155,
+  "stateVersion": 0,
+  "attach": "order-20261202-0001:sku-gold",
+  "feeBearer": "SELLER",
+  "merchantAmountFen": 12442,
+  "feeAmountFen": 358,
+  "feeProjection": {
+    "ruleVersion": "merchant-pricing:open-2026-12",
+    "thresholdFen": 1,
+    "tier": "STANDARD",
+    "merchantRateBps": 9720,
+    "companyServiceFeeRateBps": 280,
+    "merchantSettlementFen": 12442,
+    "companyServiceFeeFen": 358
+  }
+}
+```
+
+`reason` 恒为 `null`（关闭原因词表只属于 `PAYMENT_CLOSED`）；支付机构拒绝的内部原因不会出现在事件体里。同时记住 §5 的提醒：`PAYMENT_FAILED` **不是终点**，支付机构随后确认到账时订单会被提升为 `SUCCEEDED`。
+
+**④ 退款成功 —— `REFUND_SUCCEEDED`（部分退款 ¥32.00）**
+
+```json
+{
+  "eventId": "wev_5c81f7a2d0b34e69c8f1a3d7",
+  "eventType": "REFUND_SUCCEEDED",
+  "appId": "xdop_0123456789ABCDEF",
+  "outTradeNo": "order-20261202-0001",
+  "outRefundNo": "refund-20261202-0001",
+  "eventAmountFen": 3200,
+  "grossAmountFen": 12800,
+  "status": "SUCCEEDED",
+  "reason": null,
+  "occurredAt": 1796182400,
+  "stateVersion": 0,
+  "attach": "order-20261202-0001:sku-gold",
+  "feeBearer": "SELLER",
+  "merchantAmountFen": 12442,
+  "feeAmountFen": 358,
+  "feeProjection": {
+    "ruleVersion": "merchant-pricing:open-2026-12",
+    "thresholdFen": 1,
+    "tier": "STANDARD",
+    "merchantRateBps": 9720,
+    "companyServiceFeeRateBps": 280,
+    "merchantSettlementFen": 12442,
+    "companyServiceFeeFen": 358
+  }
+}
+```
+
+退款事件里 `status=SUCCEEDED` 是**退款**的状态，这笔订单本身仍是已支付；`grossAmountFen` 还是订单总额 ¥128.00，`eventAmountFen=3200` 才是本次退款的金额；`feeBearer` 与费用字段是**订单**的冻结事实，不是退款单的。
+
+**⑤ 退款失败 —— `REFUND_FAILED`**
+
+```json
+{
+  "eventId": "wev_2a94c6e1f5d74830b1e7a4c2",
+  "eventType": "REFUND_FAILED",
+  "appId": "xdop_0123456789ABCDEF",
+  "outTradeNo": "order-20261202-0001",
+  "outRefundNo": "refund-20261202-0001",
+  "eventAmountFen": 3200,
+  "grossAmountFen": 12800,
+  "status": "FAILED",
+  "reason": null,
+  "occurredAt": 1796182502,
+  "stateVersion": 0,
+  "attach": "order-20261202-0001:sku-gold",
+  "feeBearer": "SELLER",
+  "merchantAmountFen": 12442,
+  "feeAmountFen": 358,
+  "feeProjection": {
+    "ruleVersion": "merchant-pricing:open-2026-12",
+    "thresholdFen": 1,
+    "tier": "STANDARD",
+    "merchantRateBps": 9720,
+    "companyServiceFeeRateBps": 280,
+    "merchantSettlementFen": 12442,
+    "companyServiceFeeFen": 358
+  }
+}
+```
+
+退款失败时 `eventAmountFen` 仍是**该次尝试的退款金额**（它告诉你是哪一笔退款失败了）；失败的退款不占累计额度，修复后可对同一 `outRefundNo` 重新发起。
 
 ## 7. 幂等落账骨架
 

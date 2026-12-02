@@ -43,10 +43,17 @@ XD-Webhook-v1
 - 事件体 `status` 是**事件主体自己**的状态：退款事件里它表示退款状态，不要拿订单状态去解释它。
 - 事件**可能重复**（重试 + 人工补推）：去重必须覆盖这两条来源。
 
-## 5. 事件类型
+## 5. 事件类型与事件体
 
 `PAYMENT_SUCCEEDED` / `PAYMENT_CLOSED` / `PAYMENT_FAILED` / `REFUND_SUCCEEDED` / `REFUND_FAILED`。
-事件体字段：`eventId`、`eventType`、`appId`、`outTradeNo`、`outRefundNo`、`eventAmountFen`、`grossAmountFen`、`status`、`reason`（仅订单封闭词表）、`occurredAt`、`stateVersion`、`attach`、`feeProjection`。
+
+事件体**只有 16 个字段**（键序固定；生产投递为紧凑 JSON，重推同字节）：
+
+- 身份：`eventId`（幂等键，`wev_`+24 位小写 hex，同一终态多路径收敛同值）、`eventType`、`appId`（`xdop_` 前缀）、`outTradeNo`、`outRefundNo`（订单事件恒 `null`，退款事件必有）。
+- 金额：`eventAmountFen`（本事件金额——订单事件只有 `PAYMENT_SUCCEEDED` 非零，**关闭/失败事件恒为 `0`**；退款事件=该次退款额）、`grossAmountFen`（恒为**关联订单总额**，落账以此为准）、`merchantAmountFen`（商户净额）、`feeAmountFen`（平台服务费）——后两个为 add-only 字段（2026-10-19 起），按订单冻结事实下发，极早期历史单可能 `null`。
+- 状态：`status`（**事件主体自己**的状态：订单事件=订单状态 `SUCCEEDED/CLOSED/FAILED`，退款事件=退款状态 `SUCCEEDED/FAILED`）、`reason`（仅 `PAYMENT_CLOSED` 可能非空，封闭词表 `EXPIRED`/`MERCHANT_CLOSED`/`PROVIDER_CLOSED`；其余恒 `null`）、`stateVersion`（保留字段，**当前恒为 `0`**，别用它判新旧）。
+- 时间与业务关联：`occurredAt`（平台**产生事件**的 UTC epoch 秒；查单补齐路径是补齐那一刻，不是支付机构精确业务时刻）、`attach`（下单 `attach` 原样回带，≤256 字符，未传 `null`）。
+- 费率：`feeBearer`（恒 `SELLER`/`BUYER`）、`feeProjection`（订单冻结的 7 键公开投影：`ruleVersion`/`thresholdFen`/`tier`/`merchantRateBps`/`companyServiceFeeRateBps`/`merchantSettlementFen`/`companyServiceFeeFen`；闭环恒等式 `merchantRateBps+companyServiceFeeRateBps=10000`、`merchantSettlementFen+companyServiceFeeFen=grossAmountFen`）。
 
 **两个金额字段别用混**：`grossAmountFen` 恒为**关联订单总额**；`eventAmountFen` 是**本事件对应的金额**——订单事件里**只有 `PAYMENT_SUCCEEDED` 才有实付金额，关闭/失败事件恒为 `0`**；退款事件里是退款金额。落账以 `grossAmountFen`（订单总额）为准，`eventAmountFen` 只在该事件确实发生资金变动时使用。
 

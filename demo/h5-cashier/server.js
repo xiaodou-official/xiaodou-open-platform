@@ -140,12 +140,17 @@ function createOrder({ outTradeNo, channel, amountFen, subject, attach }) {
     attempts: [],
     feeProjection: {
       ruleVersion: 'demo-config-v1',
+      thresholdFen: 1,
       tier: 'STANDARD',
-      merchantRateBps: 0,
+      merchantRateBps: 10000,
       companyServiceFeeRateBps: 0,
-      merchantSettlementFen: 0,
+      merchantSettlementFen: amountFen,
       companyServiceFeeFen: 0,
     },
+    // 订单级承担方与金额（2026-10-19 add-only；与 webhookEventService 同构）。
+    feeBearer: 'SELLER',
+    merchantAmountFen: amountFen,
+    feeAmountFen: 0,
     materials: null,
   };
   applyAttempt(order);
@@ -168,10 +173,12 @@ function applyAttempt(order) {
 }
 
 /**
- * 事件体与**生产同形**（`webhookEventService`）：
+ * 事件体与**生产同形**（`webhookEventService`，16 字段白名单、键序一致）：
  * - `eventAmountFen`：只有 `PAYMENT_SUCCEEDED` 带实付金额，关闭/失败恒 `0`；退款事件带退款额；
  * - `reason`：仅 `PAYMENT_CLOSED` 且属平台封闭词表时回带，其余为空；
  * - `outRefundNo`：退款事件必带，订单事件恒 `null`；
+ * - `feeBearer`/`merchantAmountFen`/`feeAmountFen`：2026-10-19 add-only，
+ *   按订单冻结事实回带（生产端历史单缺字段时按 `feeProjection` 回退）；
  * - `stateVersion`：**恒 `0`**——生产当前不逐次递增，用它判乱序会把后续事件
  *   全部当成旧事件丢掉。判新旧请用订单/退款状态机。
  */
@@ -196,6 +203,11 @@ function emitEvent(order, eventType, refund = null) {
     occurredAt: Math.floor(Date.now() / 1000),
     stateVersion: 0,
     attach: order.attach,
+    feeBearer: order.feeBearer ?? 'SELLER',
+    merchantAmountFen: order.merchantAmountFen
+      ?? order.feeProjection?.merchantSettlementFen ?? null,
+    feeAmountFen: order.feeAmountFen
+      ?? order.feeProjection?.companyServiceFeeFen ?? null,
     feeProjection: order.feeProjection,
   };
   state.events.push(event);

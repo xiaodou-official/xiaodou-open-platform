@@ -217,7 +217,26 @@
 
 ### 3.3 事件体（`WebhookEventPayload`）
 
-见 [webhook 验签](./05-webhook-verification.md)。
+webhook 投递的事件体**只有**下表 16 个字段（全量、无隐藏字段；语义、可空边界与五类事件的完整示例见 [webhook 验签 §6](./05-webhook-verification.md#6-事件类型与事件体)）：
+
+| 字段 | 类型 | 一句话口径 |
+| --- | --- | --- |
+| `eventId` | string | 事件唯一标识与**幂等键**（`wev_` + 24 位小写十六进制，同一终态多条路径收敛同值） |
+| `eventType` | string | 事件类型（5 值，枚举见下方合同镜像 `webhookEventType`） |
+| `appId` | string | 产生事件的应用标识（`xdop_` 前缀） |
+| `outTradeNo` | string | 商户单号（幂等身份） |
+| `outRefundNo` | string / null | 商户退款单号；订单事件恒 `null`，退款事件必有 |
+| `eventAmountFen` | integer | 本事件对应金额：支付成功=实付金额，关闭/失败=0，退款=该次退款金额 |
+| `grossAmountFen` | integer | 关联订单总额（订单与退款事件都指同一笔订单；落账以此为准） |
+| `status` | string | **事件主体自己**的状态：订单事件=订单状态，退款事件=退款状态 |
+| `reason` | string / null | 订单关闭原因（仅 `PAYMENT_CLOSED` 可能非空，封闭词表 3 值）；其余恒 `null` |
+| `occurredAt` | integer | 平台产生事件的时刻（UTC epoch 秒；补偿补齐的事件是补齐那一刻） |
+| `stateVersion` | integer | 状态版本，保留字段（当前恒为 `0`，不要用它判新旧） |
+| `attach` | string / null | 下单时的 `attach` 原样回带（≤256 字符；未传为 `null`） |
+| `feeBearer` | string | 服务费承担方，恒为 `SELLER` 或 `BUYER`（add-only） |
+| `merchantAmountFen` | integer / null | 商户定价/净额（订单冻结事实；极早期历史单可能 `null`） |
+| `feeAmountFen` | integer / null | 平台服务费（订单冻结事实；极早期历史单可能 `null`） |
+| `feeProjection` | object / null | 订单冻结的 7 键费率投影（见 `FeeProjection` 镜像与[费率与限额](./07-fees-and-limits.md)） |
 
 ## 4. 合同镜像（机器校验，勿手改）
 

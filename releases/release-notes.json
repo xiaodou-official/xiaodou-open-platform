@@ -1,7 +1,21 @@
 {
   "schema": "xd-open-platform-release-notes/v1",
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
   "entries": [
+    {
+      "version": "2.9.7",
+      "date": "2026-12-02",
+      "type": "DOC",
+      "title": "事件通知（webhook）文档全面细化：字段总表与五类完整示例",
+      "summary": "第 5 篇 §6 重写：16 个事件体字段逐个给出类型、可空边界、语义与示例；feeProjection 7 键结构与两条闭环恒等式；同一笔订单贯穿的五类事件体完整示例（键序与生产投递一致）。澄清 eventId 形态与多路径收敛、occurredAt 是平台产生事件时刻（补齐路径为补齐那一刻）、attach 回带口径。第 3 篇 §3.3 扩为 16 字段速查表；Skill 包字段字典补齐 feeBearer/merchantAmountFen/feeAmountFen 三个 add-only 字段；本地 demo 模拟事件体与生产真正同形。",
+      "integration": "NONE",
+      "action": "无需改代码。如果你此前按旧文档只认 13 个字段，建议对照新的字段总表把落账解析补全（对未知字段宽松解析即可，三个金额/承担方字段为 add-only，历史事件可能缺省为 null）。接口路径、请求/响应字段、签名规范与判定逻辑均未变更。",
+      "docIds": [
+        "XD-OP-05",
+        "XD-OP-03"
+      ],
+      "skill": true
+    },
     {
       "version": "2.9.6",
       "date": "2026-12-01",
