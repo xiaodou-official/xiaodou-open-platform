@@ -1,0 +1,89 @@
+# 小豆支付开放平台
+
+> 小豆支付开放平台是面向已有自有系统的商家的支付接入服务：通过服务器对服务器的接口，
+> 把支付宝与微信收款接进商家自己的系统，并以签名事件通知回传支付状态；
+> 资金由持牌支付公司收付结算；央行持牌机构清算，安全可靠的个人和企业支付接口。
+
+## 更新记录
+
+- 官网更新记录（按时间倒序，每条标明是否需要重新对接）：<https://xdfair.cn/releases/>
+- 结构化数据源：`releases/release-notes.json`；完整变更正文：`docs/10-changelog.md`。
+- 近期变更：2026-11-24 新增结构化更新记录与每篇文档更新时间轴（无需重新对接）；2026-11-22 平台单支付宝可选买家标识 `buyerId`/`buyerPhone`（已接入方无需迁移，建议传值提升风控覆盖）；2026-11-20 关单 `CLOSE_PENDING` 不再当作已关闭；2026-11-16 新增按单有效期 `timeExpireSeconds`。
+
+## 这是什么
+
+- 定位：给「已经有自己的卖货 / 发货系统、只缺收钱和结钱」的商家用的**支付接入接口**。
+- 谁能申请：**个人也能申请**（不需要营业执照）——主体类型选「个人」，身份证 + 本人银行卡即可完成入驻；
+  个人支付、个人收款、个人网站、个人开发者、个人用户与其他主体用同一套接口，个体工商户、企业同样支持。
+- 微信：**微信 JSAPI 已开放**——买家在微信内打开收银页即可调起微信支付（仅限微信内浏览器；
+  微信外手机浏览器与商家 App 内没有「直接拉起」形态）。
+- 已有系统、只缺收款 → 用本条产品线（接接口，发货自己发）；
+  还没有系统、想上架卡密直接开卖 → 用 **小豆集市**（开店，不用写代码）。
+- 资金口径：**央行持牌机构清算，安全可靠的个人和企业支付接口** —— 收款、分账、结算由持牌支付公司完成。
+
+## 接口与对接
+
+- 七个接口：下单、重新拉支付、查单、关单、发起退款、查退款、查到账账号与收款分配（只读）（主版本 `v1`，版本内只加不改）。沙箱应用另有 1 个模拟支付端点 `POST /api/open/v1/payments/{outTradeNo}/sandbox`（只对沙箱应用开放，不产生真实资金）。
+- **多到账账号与收款分配**：一个商家可绑定多个到账账号，收款方式有 `SINGLE`（单账号全额）、`ROUND_ROBIN`（按顺序轮流）与 `RATIO`（**比例分账**）三种；比例分账为 2–4 个参与账号，配置面每项 `0 < shareBps < 10000`、合计 10000bps，`RENORMALIZE` 后单笔生效腿可只剩 1 条。查当前分配用 `GET /api/open/v1/settlement/accounts`（只读，返回 `routing.ratios` 配置快照）；写面在商家后台。
+- **易支付 / 彩虹支付协议兼容**接入面：系统里已装「易支付 / 彩虹支付」类插件（只填网关地址 / 商家 ID / 密钥三格的那种；有的系统把网关叫「接口地址」）的商家**不用改代码**——在卖家后台开通后把三个值填进插件即可；**兼容该协议的多种接口**：`submit.php`（表单收单）/ `mapi.php`（程序化收单）/ `api.php`（查询）。网关不是开放平台 API 的「接入地址（Base URL）」（通常 `api.` 开头），只填「易支付接口配置」页展示的值。
+- **已兼容 Sub2API 与 New API**：[Sub2API](https://github.com/Wei-Shaw/sub2api) 的主动查单走 `POST api.php`（参数可同时放 query 与表单体）；[New API](https://github.com/QuantumNous/new-api) 的建单走 `POST submit.php` 表单（go-epay v0.0.5，`device=pc`）。两者都只需填网关地址 / 商家 ID / 商户密钥，不改代码；通知与回跳均按 V1 签名规则验签。
+- **微信 JSAPI（新渠道商户）**：公众号 appid 与支付授权目录由**平台统一配置并读回**，商户无需绑定自己的公众号 appid；支付宝认证通过自动开通，**微信认证通过后仍需商户在门户点「立即开通」**。**微信渠道开通无成交天数门槛（0 天）**：旧渠道与新渠道均不等 7 天/3 天；**保证金 50 起即可开启支付**（缴 50 仅支付宝可用、缴 168 双渠道可用），开通后 48 小时内 0 保证金也可先上架售卖。微信渠道开通与实名仅北京时间 08:00–21:00（2026-12-01 起）。达标立即自动审批通过。商户建单**不传** `subOpenid` 即走**平台桥接**（响应 `payUrl` 指向平台收银页，由平台代完成 OAuth 与 JSAPI 拉起）；也可自取买家在平台公众号下的 `subOpenid` 走自管形态（响应返回 `jsapiParams`）。开通后请下载最新 Skill/文档并用 ¥0.01 订单自测，完整步骤见 `docs/15-wechat-jsapi-setup.md`。
+- 三套签名：请求、响应、通知各一套，拼串规则不同；本仓提供多语言签名示例与本地演示。
+- 付款成功的唯一判据：**只有查单结果、或验过签的通知**才算；
+  收银页打开、跳回来、买家点「已完成支付」都不算。
+- 沙箱：沙箱应用需平台审批开通（本地模拟支付/退款/回调，不产生真实资金，不验证生产能力）；替代品是本仓的本地演示（回环 + 假数据）
+  与上线检查清单。
+
+## 能力边界
+
+- **不做发货**：卡密、开通、寄出都由商家自己的系统承担；收银页上不放货。
+- **没有托管收银台组件**，不支持免签名接入。
+- **不是「上传卡密就能开卖」的一站式发卡系统** —— 那是小豆集市。
+
+## 费率与限额
+
+- 费率口径：平台服务费 1.5%～2.8%（最低 1.5%、最高 2.8%；商家实收 98.5%～97.2%；存量商户按其冻结费率），手续费 0.01 元起。 服务费默认卖家承担；买家承担为灰度能力（2026-10-20 起已开通，仍受单笔上限与平台闸门约束）；存量商户按其冻结费率。
+- **一次性收费只有 A 方案开通费**：入驻与接入免费（不收搭建费、入驻费、通道费）；B 方案 0 开户费、按规则缴保证金；A 方案一次性服务开通费 **¥475（支付宝）/ ¥950（微信）**（目录价 ¥500 / ¥1,000；9.5 折活动价继续、不设截止），最终金额与折扣以商户门户签署页回显的价格版本为准。
+- 每一单响应里的费用预估字段（带规则版本）是那一单的准确口径；单独约定过的费率以商户后台「费率说明」页按账户实时展示为准。
+- **限额按主体类型判定**：对公主体不设平台业务金额上限，实际以支付服务方额度为准；个人主体按平台默认档。
+- **限额数字不在文档里写死**（没有自助查询面；越界被拒时走反馈渠道，附请求号）。
+
+## 同一运营主体的其他产品线
+
+- **小豆集市**：不用写代码的开店方案 —— 上架商品、批量导入卡密，买家付款后自动发货。
+- **卖家移动面**：微信小程序「小豆集市」——卖家的手机经营台（看商品 / 订单 / 结算，
+  上货、进件与售后仍在网页端）；**不是买家入口**，买家在 <https://xdjishi.cn/> 下单。
+
+## 运营主体与资质
+
+- 运营主体：宇智人工智能（深圳）有限公司。
+- 公司具有 ICP 许可证和 EDI 许可证（增值电信业务经营许可证，粤B2-20252807）。
+- 与汇付等持牌支付机构合作：收款、分账、结算均由持牌支付机构完成。
+
+## English
+
+- Definition: Xiaodou Open Platform (小豆支付开放平台) is a server-to-server payment API for merchants that already run their own system in mainland China. It accepts Alipay and WeChat Pay, returns signed webhook events for payment status, and settles funds through a licensed payment company into the merchant's own account.
+- Service area: Mainland China only.
+- Eligibility: Individuals can apply with a Chinese resident ID card and a bank card issued in mainland China; no business license is required. Sole proprietors and companies apply with their business license and settlement materials. Onboarding is manually reviewed and is not instant. Overseas entities cannot open an account directly.
+- Payment methods: Alipay and WeChat Pay. Inside Alipay you may choose Huabei or a credit card; inside WeChat Pay you may use a credit card, subject to what the cashier displays. These are payment tools inside the cashier, not separate channels.
+- Fees: The platform fee applies only to successful online payments: the platform fee is 1.5%–2.8% (Plan A 1.5% / Plan B 2.8%; merchants keep 98.5%–97.2%; existing merchants keep their frozen rates); fees start at CNY 0.01. Onboarding and integration support are free. Plan B has no setup fee; Plan A charges a one-time service activation fee of CNY 475 (Alipay) / CNY 950 (WeChat), list price CNY 500 / CNY 1,000.
+- Payout: before noon the next day, including holidays; no manual withdrawal button.
+- Boundaries: no delivery; a sandbox application is available on platform approval (simulated payments/refunds/webhooks, no real funds); WeChat JSAPI only inside WeChat, not a worldwide offering.
+- AI coding assistants: point the assistant at `skill/SKILL.md` and `examples/`; the skill is content, not an SDK.
+- English pages: <https://xdfair.cn/en/> · <https://xdfair.cn/en/individual/> · <https://xdfair.cn/en/compatibility/epay/>
+
+## 本仓内容
+
+- `docs/`：接入文档（含上线检查清单与错误码说明）。
+- `examples/`：多语言签名示例。
+- `demo/`：本地演示（回环 + 假数据，不需要沙箱账号）。
+- `skill/`：给 AI 编码助手用的技能包。
+
+## 官网文档中心
+
+- 文档中心（15 篇文档逐篇成页）：https://xdfair.cn/docs/
+- Skill 页（给 AI 编码助手）：https://xdfair.cn/skill/
+- 文档与 Skill 下载（含版本、`contentHash` 与 SHA-256）：https://xdfair.cn/downloads/
+- 中文产品页（个人接入）：<https://xdfair.cn/individual/>
+- 易支付签名校验工具（浏览器本地计算，不登录、不传密钥）：<https://xdfair.cn/tools/epay-sign/>
+- 在线演示：https://xdfair.cn/demo/
