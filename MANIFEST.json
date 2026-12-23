@@ -1,0 +1,221 @@
+{
+  "schema": "xd-open-platform-manifest/v1",
+  "skillVersion": "1.0.0",
+  "apiSchemaVersion": "1.0.0",
+  "signatureSpecVersion": "XD-Signature-v1",
+  "responseSignatureSpecVersion": "XD-Response-v1",
+  "webhookSignatureSpecVersion": "XD-Webhook-v1",
+  "licenses": [
+    "CC-BY-4.0 (content)",
+    "MIT (example code)"
+  ],
+  "deliveryForms": [
+    "human-readable",
+    "agent-skill"
+  ],
+  "deliveryChannels": [
+    "public-repo",
+    "portal-download"
+  ],
+  "generatedAt": "2026-12-23T13:52:48.103Z",
+  "contentHash": "215d5548415db5ff61c8c13df766403299648650e806655ad2e5901d0b97a4f3",
+  "docs": [
+    {
+      "docId": "XD-OP-01",
+      "path": "docs/01-quickstart.md",
+      "sha256": "b3adbfdb6f81bec2cca5617d346d2bbb127e8f9702dce4164c974171ca351853",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-02",
+      "path": "docs/02-integration-guide.md",
+      "sha256": "9e136af326012df9ed2ec1b30735814091af78b19e85bac1ac37c1a5a20ba609",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-03",
+      "path": "docs/03-api-reference.md",
+      "sha256": "4a9311bbbf3db7826e06a848eddd9bb376595293af838572521a8d9033493fe4",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-04",
+      "path": "docs/04-errors-and-troubleshooting.md",
+      "sha256": "58d7757bd6231c90c40629454bbcd28c8312ff71b77c89063543527594bacd72",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-05",
+      "path": "docs/05-webhook-verification.md",
+      "sha256": "bdeee526e1185d9556fd584cc2de22cf282c122b2dfb584e9a0f662242380697",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-06",
+      "path": "docs/06-cashier-integration.md",
+      "sha256": "67be81395f597e573259280da9e26d4094f43e2c59eb15b3490771dd63d5d28f",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-07",
+      "path": "docs/07-fees-and-limits.md",
+      "sha256": "e534edb574830d9f55b32c1681d42e2258000becab9714b80c9be62f89b7b785",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-08",
+      "path": "docs/08-refund-and-reconciliation.md",
+      "sha256": "7e6087070cd3479d0fc13c3b73112305bfc8c032b3f2b8e33e7382cebc40acad",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-09",
+      "path": "docs/09-security-redlines.md",
+      "sha256": "bbee474af6f5ba6b3091c8fd814c0e098d1597dfeb0efacfb8b7b6f7c21703f0",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-10",
+      "path": "docs/10-changelog.md",
+      "sha256": "d9a9f1b75950e76f265c704c8fd4bee392b05a5e129849c6f03d64d7a8a6ed44",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-11",
+      "path": "docs/11-go-live-checklist.md",
+      "sha256": "2f154c068bc8a0327f1ccb369f3112f540d0e3384e2d797a0b67d77bb4d63318",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-12",
+      "path": "docs/12-credential-key-management.md",
+      "sha256": "032e15fa09bf3415774e51716d4b8afdb472c3e210004a69c3172cc95eef20a9",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-13",
+      "path": "docs/13-epay-compat-integration.md",
+      "sha256": "c94f6b27b1bf9882f5c354e402d1b230516e998e8f0311a8637e883a9e3d1d81",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-14",
+      "path": "docs/14-settlement-accounts.md",
+      "sha256": "ca2d8665c7af639de6d1e6b67582527adc2f073f2bee0117632a09c0481416e4",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    },
+    {
+      "docId": "XD-OP-15",
+      "path": "docs/15-wechat-jsapi-setup.md",
+      "sha256": "f8c6db71d2812056a74d6b748e9e1ddf5b637090ebfc85bd46adab12ed46e573",
+      "version": "1.0.0",
+      "status": "PUBLISHED"
+    }
+  ],
+  "contractMirror": {
+    "apiSchemaVersion": "1.0.0",
+    "openapiPaths": 8,
+    "errorCodeCount": 37
+  },
+  "releases": [
+    {
+      "version": "1.0.0",
+      "contentHash": "215d5548415db5ff61c8c13df766403299648650e806655ad2e5901d0b97a4f3",
+      "publishedAt": "2026-12-11T13:34:11.608Z",
+      "impact": "新增支付宝官方收款码下发（qrCode）、收银页终端分端拉起、微信内免手点、手机微信外推荐路径",
+      "migration": "无需迁移（只增不改）：qrCode 为可选新字段；收银页行为变化只影响买家侧体验，商家服务端无需改动",
+      "announcement": {
+        "path": "releases/v1.0.0.md",
+        "sha256": "04648751485907adb61039b50aa5532945d397611c8d102ed2d4b98b69681f43"
+      },
+      "channels": {
+        "portalAnnouncement": {
+          "status": "PENDING",
+          "path": null,
+          "note": "产品负责人 2026-09-28 决定：本批资料修订不做门户公告（无需公告）；本项保持 PENDING，threeWayPublished 因此恒为 false——不得据此宣称「三处同源发布」。追加：2026-10-04 产品负责人明确决定「不做」——公告腿按「不投」口径结项、不再挂待办；门户公告位能力保留不拆，未来如启用另发公告。"
+        },
+        "changelog": {
+          "status": "DELIVERED",
+          "path": "docs/10-changelog.md"
+        },
+        "publicRelease": {
+          "status": "DELIVERED",
+          "path": "releases/v1.0.0.md",
+          "note": null,
+          "verifiedContentHash": "f69f81bf8aa023e564defd313341bb1748e3d88c2c27b0f349b67bf8ddc373c2",
+          "verifiedAt": "2026-12-23T13:52:35.483Z",
+          "verifiedRemotes": [
+            "github",
+            "gitee"
+          ]
+        }
+      }
+    }
+  ],
+  "threeWayPublished": false,
+  "packages": {
+    "documents": {
+      "files": [
+        "docs/01-quickstart.md",
+        "docs/02-integration-guide.md",
+        "docs/03-api-reference.md",
+        "docs/04-errors-and-troubleshooting.md",
+        "docs/05-webhook-verification.md",
+        "docs/06-cashier-integration.md",
+        "docs/07-fees-and-limits.md",
+        "docs/08-refund-and-reconciliation.md",
+        "docs/09-security-redlines.md",
+        "docs/10-changelog.md",
+        "docs/11-go-live-checklist.md",
+        "docs/12-credential-key-management.md",
+        "docs/13-epay-compat-integration.md",
+        "docs/14-settlement-accounts.md",
+        "docs/15-wechat-jsapi-setup.md"
+      ],
+      "contentHash": "aa2ffe730428bb702375291a1f91a700478635fd0000710537c9938418a7f14d"
+    },
+    "skill": {
+      "files": [
+        "examples/README.md",
+        "examples/java/XdSignature.java",
+        "examples/node/sign.js",
+        "examples/node/verify_response.js",
+        "examples/node/verify_webhook.js",
+        "examples/php/xd_signature.php",
+        "examples/python/xd_signature.py",
+        "skill/SKILL.md",
+        "skill/examples/README.md",
+        "skill/references/api-workflow.md",
+        "skill/references/error-codes.md",
+        "skill/references/go-live-checklist.md",
+        "skill/references/key-management.md",
+        "skill/references/signature-spec.md",
+        "skill/references/terminal-matrix.md",
+        "skill/references/webhook-verification.md",
+        "skill/references/wechat-jsapi-setup.md"
+      ],
+      "contentHash": "87d58ee89259c60f72e672ddd86d97cef638c35b9aa01c9f71c8aeb5685cb1d3"
+    }
+  },
+  "releaseNotes": {
+    "path": "releases/release-notes.json",
+    "sha256": "fd4118d71b22e80dddc9ccbc8b616e8edcbbfd2fc1f9074732874edc87300fff",
+    "latestVersion": "2.9.17",
+    "latestDate": "2026-12-23",
+    "entryCount": 51
+  }
+}
