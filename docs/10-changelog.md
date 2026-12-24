@@ -609,9 +609,9 @@
       "note": null
     },
     "publicRelease": {
-      "status": "PENDING",
+      "status": "DELIVERED",
       "path": "releases/v1.0.0.md",
-      "note": "2026-12-24 文档 2.9.18（章节标题问句化＋FAQ 结构化数据，锚点变更）：内容已变、旧远端证据失效，按流程先退回 PENDING；两腿重推并经 check_open_platform_public_remote_sync.js --verify 读回后再回填 DELIVERED。"
+      "note": "2026-12-24 文档 2.9.18（章节标题问句化＋FAQ 结构化数据，锚点变更）：两腿重推快照 c5612bb585（parent 475629ec95）并经 check_open_platform_public_remote_sync.js --verify 读回一致后回填；publishedAt 沿用首发。"
     }
   }
 }
