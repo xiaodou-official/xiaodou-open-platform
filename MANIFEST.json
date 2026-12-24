@@ -156,8 +156,8 @@
           "status": "DELIVERED",
           "path": "releases/v1.0.0.md",
           "note": "2026-12-24 文档 2.9.18（章节标题问句化＋FAQ 结构化数据，锚点变更）：两腿重推快照 c5612bb585（parent 475629ec95）并经 check_open_platform_public_remote_sync.js --verify 读回一致后回填；publishedAt 沿用首发。",
-          "verifiedContentHash": "99750778d6502d2d43ca6ce19d24d5202b9fbafdea356f2d97a7f06344bf6a52",
-          "verifiedAt": "2026-12-24T14:10:29.397Z",
+          "verifiedContentHash": "c5d3c29aba2abc220f9f2e2cd7c9c042e781e4b7b3935c014a339b9e3690f2d2",
+          "verifiedAt": "2026-12-24T14:11:55.181Z",
           "verifiedRemotes": [
             "github",
             "gitee"
