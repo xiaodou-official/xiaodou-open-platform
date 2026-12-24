@@ -4,7 +4,7 @@
 
 商家服务端 API。所有路径都相对于你的 `<BASE_URL>`。
 
-## 1. 通则
+## 1. 通则：哪些规则对所有端点生效？
 
 **请求头（六头成组，缺一即 `400`）**
 
@@ -37,7 +37,7 @@
 
 **通用约定**：金额整数分（`Fen`）；创建订单/创建退款是**严格模式**——多传 schema 之外的字段直接 `400`；重拉起端点可选携带 `subOpenid/subAppid` 与 `buyerId/buyerPhone`（商户单与平台单支付宝；平台单微信禁止；未知字段容忍忽略），其余端点（查单、关单、退款查询）**不接受请求体**，带了也不会被解析（不要指望它报错）。错误码只取 [错误码与排障](./04-errors-and-troubleshooting.md) 的总表。**任何端点**都可能返回 `413`（请求体超过流式上限）；平台侧内部故障一律投影为 **`503 OPEN_API_GUARD_UNAVAILABLE`**（不会出现表外码，也不会有 `500`）；请求列字段约束见 [§2.9](#29-请求字段约束创建订单--创建退款)。
 
-## 2. 端点
+## 2. 有哪些端点？
 
 ### 2.1 `POST /api/open/v1/payments` — 创建支付订单（业务幂等）
 
@@ -185,7 +185,7 @@
 
 **业务摘要成员**（决定「同号同内容 → 幂等重放」还是「同号异内容 → `409`」）：`channel`、`tradeScope`、`currency`、`subject`、`description`、`returnUrl`、`attach`，以及 **SELLER 的 `amountFen` / BUYER 的 `merchantAmountFen` 与 `feeBearer`**。**`payerClientIp` 不参与**——它可以在重试时按实际情况变化，不会触发 `409`。**`subOpenid`/`subAppid` 也不参与**——商户微信单重拉起时重新提交的 openid 不构成摘要漂移。**`buyerId`/`buyerPhone` 同样不参与**——同一 `outTradeNo` 重放返回原订单，首单的买家事实即冻结事实（平台单支付宝重拉起也优先复用首单买家事实）。SELLER 与 BUYER 互撞（同号）一律 `409`。
 
-## 3. 数据模型
+## 3. 数据模型长什么样？
 
 ### 3.1 订单快照（`OrderSnapshot`）
 
@@ -217,7 +217,7 @@
 
 ### 3.3 事件体（`WebhookEventPayload`）
 
-webhook 投递的事件体**只有**下表 16 个字段（全量、无隐藏字段；语义、可空边界与五类事件的完整示例见 [webhook 验签 §6](./05-webhook-verification.md#6-事件类型与事件体)）：
+webhook 投递的事件体**只有**下表 16 个字段（全量、无隐藏字段；语义、可空边界与五类事件的完整示例见 [webhook 验签 §6](./05-webhook-verification.md#6-事件类型有哪些事件体长什么样)）：
 
 | 字段 | 类型 | 一句话口径 |
 | --- | --- | --- |
