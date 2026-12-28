@@ -1,7 +1,23 @@
 {
   "schema": "xd-open-platform-release-notes/v1",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-28",
   "entries": [
+    {
+      "version": "2.9.19",
+      "date": "2026-12-28",
+      "type": "CHANGE",
+      "title": "保证金对外口径改为「暂时退役」：存量缴纳请保留微信截图",
+      "summary": "平台当前仍不收取保证金，商户开通收款无需缴纳；此前「全面停收 / 已退役」的表述统一改为「保证金暂时退役」。此前已缴纳保证金的商户，请保留微信缴纳截图，后续按平台通知处理。第 4、11、13、15 篇、README、llms.txt 与 Skill 同步更新；错误码 OPEN_API_MERCHANT_DEPOSIT_BLOCKED 仍自 2026-12 起不返回。接口路径、请求/响应字段、枚举、签名规范与资金行为均未变更。",
+      "integration": "NONE",
+      "action": "无需改代码。此前若按「保证金 50/168」写过开通前置判断，可以保持移除状态。",
+      "docIds": [
+        "XD-OP-04",
+        "XD-OP-11",
+        "XD-OP-13",
+        "XD-OP-15"
+      ],
+      "skill": true
+    },
     {
       "version": "2.9.18",
       "date": "2026-12-24",

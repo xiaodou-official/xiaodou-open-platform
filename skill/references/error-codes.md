@@ -24,7 +24,7 @@
 | `OPEN_API_CHANNEL_UNAVAILABLE` | 422 | 通道链路未放行：**正常拒绝**，不要重试刷量 |
 | `OPEN_API_MERCHANT_CHANNEL_UNAVAILABLE` | 409 | 商户单所选支付方式对该商家暂不可用：**可换支付方式重试**，平台未整体停服 |
 | `OPEN_API_SETTLEMENT_NOT_READY` | 422 | 旧渠道收款账户未完成结算绑卡：联系平台完成开通后重试；存量查询/关单/退款不受影响 |
-| `OPEN_API_MERCHANT_DEPOSIT_BLOCKED` | 409 | **已退役（2026-12 起不再返回）**：平台已全面停收保证金，此码不再返回，保留仅为历史码表语义 |
+| `OPEN_API_MERCHANT_DEPOSIT_BLOCKED` | 409 | **已退役（2026-12 起不再返回）**：保证金暂时退役，此码不再返回，保留仅为历史码表语义 |
 | `OPEN_API_MERCHANT_COMPLAINT_HOLD` | 409 | 商户存在未结案投诉的经营限制：联系平台处理；不要重复提交同一笔 |
 | `OPEN_API_MERCHANT_SUB_OPENID_INVALID` | 422 | 商户微信单 `subOpenid` 形态非法，或支付宝单/平台单携带 `subOpenid/subAppid`；不传 `subOpenid` 是平台桥接形态，不是错误 |
 | `OPEN_API_MERCHANT_APPID_UNAVAILABLE` | 403 | 平台微信配置尚未读回生效：等待门户「已开通」或联系对接人 |
