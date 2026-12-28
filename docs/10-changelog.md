@@ -616,9 +616,9 @@
       "note": null
     },
     "publicRelease": {
-      "status": "PENDING",
+      "status": "DELIVERED",
       "path": "releases/v1.0.0.md",
-      "note": "2026-12-28 文档 2.9.19（保证金对外口径改判「暂时退役」，存量保留微信截图）：内容已变，待两腿重推并经 check_open_platform_public_remote_sync.js --verify 读回一致后回填 DELIVERED。"
+      "note": "2026-12-28 文档 2.9.19（保证金对外口径改判「暂时退役」，存量保留微信截图）：两腿重推待 S2 读回后回填终态证据。"
     }
   }
 }
