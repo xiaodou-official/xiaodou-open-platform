@@ -156,8 +156,8 @@
           "status": "DELIVERED",
           "path": "releases/v1.0.0.md",
           "note": "2026-12-28 文档 2.9.19（保证金对外口径改判「暂时退役」，存量保留微信截图）：两腿重推待 S2 读回后回填终态证据。",
-          "verifiedContentHash": "10273e3ece9e236ad8d9dd3b7daabbb6dc2fafb5357d2d290c56656b4b996391",
-          "verifiedAt": "2026-12-28T10:40:40.879Z",
+          "verifiedContentHash": "08914fdb2e421ca734c358914e0e75d51b2b3c437c338bdcb5d7afbad4fb4b8f",
+          "verifiedAt": "2026-12-28T10:41:50.752Z",
           "verifiedRemotes": [
             "github",
             "gitee"
